@@ -2,7 +2,8 @@
 
 Run with ``python -m exp.exp3``. ``--steps`` and ``--paths`` change the time
 grid and the number of simulated paths; the time-grid check is selected with
-``--check``.
+``--check`` and the amount-step check of the quadratic case with
+``--step-check``.
 """
 
 import argparse
@@ -179,6 +180,10 @@ def main() -> None:
         "--check", action="store_true",
         help="the Figure 2 cases of the base spikes on the finer time grid",
     )
+    parser.add_argument(
+        "--step-check", action="store_true",
+        help="the quadratic case of the base spikes with a unit amount step",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     RESULTS_DIR.mkdir(exist_ok=True)
@@ -191,6 +196,13 @@ def main() -> None:
         return
 
     n_steps = args.steps or config.STRATEGY_TIME_STEPS
+    if args.step_check:
+        config.DELTA_Z = config.STRATEGY_DELTA_Z_CHECK
+        beta, lam = config.STRATEGY_SPIKES[0]
+        case = (2, beta, lam, config.FIGURE2_VOLUME_CAP)
+        run_cases([case], n_steps, args.paths, "exp3_step_check")
+        return
+
     cases = figure2_cases()
     cases += [case for case in table6_cases() if case not in cases]
     run_cases(cases, n_steps, args.paths, "exp3")

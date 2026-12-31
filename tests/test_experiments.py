@@ -53,6 +53,20 @@ def test_strategy_workflow_writes_aggregate_tables(
     assert summary.loc[3, "interior_share"] > summary.loc[1, "interior_share"] + 20
 
 
+def test_step_check_uses_unit_amounts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(exp3, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(config, "DELTA_Z", config.DELTA_Z)  # restored after the run
+    monkeypatch.setattr(
+        "sys.argv", ["exp3", "--step-check", "--steps", "60", "--paths", "200"]
+    )
+    exp3.main()
+    shares = pd.read_csv(tmp_path / "exp3_step_check_shares.csv")
+    assert list(shares["amount"]) == [2.0, 3.0, 4.0, 5.0, 6.0]
+    assert shares["share"].sum() == pytest.approx(100.0, abs=0.01)
+
+
 def test_figure2_and_table6_cases() -> None:
     assert len(exp3.figure2_cases()) == 9
     assert len(exp3.table6_cases()) == 6

@@ -85,6 +85,9 @@ TABLE6_SPIKES = ((120.0, 100.0), (480.0, 400.0))  # (beta, lambda) of Table 6
 STRATEGY_TIME_STEPS = 480
 # Time steps of the sensitivity check of the shares; not specified in the paper.
 STRATEGY_TIME_STEPS_CHECK = 960
+# Amount step (MWh) of the sensitivity run of the quadratic case; not in the paper,
+# whose Table 3 gives DELTA_Z = 0.5.
+STRATEGY_DELTA_Z_CHECK = 1.0
 # Simulated price paths used to trace the optimal strategy; not specified in the paper.
 STRATEGY_PATHS = 4000
 SEED = 20261231  # random seed of the price paths; not specified in the paper

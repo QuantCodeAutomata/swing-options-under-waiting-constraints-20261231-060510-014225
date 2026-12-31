@@ -1,6 +1,6 @@
 # Guide to the repository
 
-Replication of the numerical experiments of Regragui, Vanmaele and Benth,
+Replication of the numerical experiments of Mustapha Regragui, Michèle Vanmaele and Fred Espen Benth,
 "Swing options under waiting constraints", arXiv:2612.48194v1 (2026): swing
 option pricing with volume-dependent waiting times by the dynamic Chebyshev
 method (Algorithm 1), Tables 4-6, Figures 1 and 2 and the volume-rate analysis of
@@ -34,6 +34,7 @@ python -m exp.exp1            # Table 4, N = 480 ... 7680
 python -m exp.exp2            # Table 5 and Figure 1 (after exp1)
 python -m exp.exp3            # Figure 2 and Table 6
 python -m exp.exp3 --check    # Figure 2, base spikes, finer time grid
+python -m exp.exp3 --step-check  # quadratic base case, unit amount step
 python -m exp.exp4            # volume-rate analysis
 ```
 

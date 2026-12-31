@@ -1,0 +1,2 @@
+waiting,i,beta,lambda,M,N,paths,interior_share,interior_se,paper_text,paper_table6,share_lower,paper_share_lower,share_upper,paper_share_upper,exercises_per_path,volume_per_path,value_chebyshev,value_simulated,value_simulated_se
+quadratic,2,120.0000,100.0000,48.0000,480,4000,53.8785,0.4325,57.0000,,0.0869,0.0000,46.0346,42.0000,3.7418,18.1852,443.7551,440.2780,4.9293

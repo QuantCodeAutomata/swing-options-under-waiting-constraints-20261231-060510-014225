@@ -2,7 +2,7 @@
 
 Replication of numerical results of:
 
-> **Swing options under waiting constraints**, Regragui, Vanmaele and Benth,
+> **Swing options under waiting constraints**, Mustapha Regragui, Michèle Vanmaele and Fred Espen Benth,
 > arXiv:2612.48194v1, 2026.
 
 An American-style swing option on electricity is priced under a two-factor
@@ -19,6 +19,7 @@ are model and contract parameters of the paper; no market data is used.
 | `python -m exp.exp2` | Table 5 and Figure 1: exponential waiting time, comparison with Table 4 (run `exp1` first) |
 | `python -m exp.exp3` | Figure 2 and Table 6: distribution of the optimal exercise amounts |
 | `python -m exp.exp3 --check` | Figure 2 cases with the base spike parameters on a finer time grid |
+| `python -m exp.exp3 --step-check` | Quadratic base case of Figure 2 with a unit amount step |
 | `python -m exp.exp4` | Long-run exercised volume rate `a / tau(a)` (Section 5) |
 
 `exp1` and `exp2` accept `--steps` to select refinement levels, `exp3` accepts

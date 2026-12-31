@@ -1,6 +1,6 @@
 # Results
 
-**Swing options under waiting constraints**, Regragui, Vanmaele and Benth,
+**Swing options under waiting constraints**, Mustapha Regragui, Michèle Vanmaele and Fred Espen Benth,
 arXiv:2612.48194v1, 2026.
 
 All inputs are the model, contract and numerical parameters of Tables 1-3; no
@@ -62,6 +62,75 @@ Waiting times in days; paper values are read from the figure.
 additional volume costs little extra waiting; `tau_1` is convex and reaches
 7 days at `a = 6`.
 
+## Effect of waiting-time function shape, spike parameters (beta, lambda), and global volume M on the optimal exercise-amount distribution
+
+Waiting times `tau_i(a) = (2 + 4 ((a - 2)/4)^i)/365`, eq. (5.61), with initial
+state `(x, y) = (80, 0)`. Shares are percentages of all exercise decisions on
+4000 simulated paths, `N = 480` (`exp3_summary.csv`, `exp3_shares.csv`,
+`exp3_figure2.png`, `exp3_table6.csv`). Verdict codes: R reproduced, P partially
+reproduced, NR not reproduced.
+
+**Figure 2** (`M = 48`). Paper interior shares are taken from the text of Section
+5, paper shares of `a = 2` and `a = 6` from the chart.
+
+| waiting | (beta, lambda) | interior | paper | verdict | a = 2 | paper | verdict | a = 6 | paper | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| linear | (120, 100) | 2.3 | 1 | NR | 22.4 | 28 | P | 75.3 | 71 | R |
+| quadratic | (120, 100) | 55.8 | 57 | R | 0.0 | 0 | R | 44.2 | 42 | R |
+| cubic | (120, 100) | 80.9 | 78 | R | 0.0 | 0 | R | 19.1 | 21 | R |
+| linear | (240, 200) | 1.1 | 1 | R | 3.3 | 4 | P | 95.5 | 94 | R |
+| quadratic | (240, 200) | 48.2 | 47 | R | 0.0 | 0 | R | 51.8 | 53 | R |
+| cubic | (240, 200) | 70.0 | 67 | R | 0.0 | 0 | R | 30.0 | 32 | R |
+| linear | (480, 400) | 1.5 | 1.5 | R | 0.1 | 0 | R | 98.4 | 98 | R |
+| quadratic | (480, 400) | 54.6 | 52 | R | 0.0 | 0 | R | 45.3 | 48 | R |
+| cubic | (480, 400) | 76.1 | 75 | R | 0.0 | 0 | R | 23.9 | 24 | R |
+
+The text of Section 5 quotes about 70 % and 30 % for `a = 6` and `a = 2` in the
+linear base case; against 30 % the share of `a = 2` is partially reproduced.
+
+**Quadratic base case by amount.** The paper's text gives the shares of 3, 4 and
+5 MWh.
+
+| amount | step 0.5 (main run) | verdict | step 1 (`exp3_step_check_shares.csv`) | verdict | paper |
+|---|---|---|---|---|---|
+| 3 | 10.6 | P | 18.1 | R | 20 |
+| 4 | 11.9 | P | 23.6 | R | 23 |
+| 5 | 5.9 | NR | 12.2 | R | 13 |
+
+With the step 0.5 of Table 3, the half-integer amounts 3.5, 4.5 and 5.5 take
+14.2, 9.1 and 3.9 %. With a unit step the same code gives the paper's three
+shares, an interior share of 53.9 % (paper 57) and 46.0 % at `a = 6` (paper 42).
+The quadratic shares of the paper therefore appear to correspond to a unit
+amount step, although its cubic chart shows half-integer amounts. The main run
+keeps the step 0.5.
+
+**Table 6** (cubic waiting time, interior share).
+
+| M | (120, 100) | paper | verdict | (480, 400) | paper | verdict |
+|---|---|---|---|---|---|---|
+| 24 | 60.6 | 57.3 | R | 43.6 | 41.5 | R |
+| 48 | 80.9 | 78.5 | R | 76.1 | 75.0 | R |
+| 72 | 82.7 | 80.5 | R | 76.9 | 75.8 | R |
+
+Monte Carlo standard errors of the interior shares are at most 0.54 percentage
+points.
+
+**Qualitative statements.**
+
+- Linear waiting is almost bang-bang (at least 97 % of decisions at 2 or 6):
+  reproduced.
+- Quadratic and cubic waiting give mostly interior amounts for (120, 100):
+  reproduced.
+- Larger `beta` and `lambda` move amounts upwards: the mean amount per exercise
+  (`volume_per_path / exercises_per_path`) rises from 5.06 to 5.86 and 5.98
+  (linear), 4.87 to 5.15 and 5.19 (quadratic), 4.64 to 4.94 and 4.96 (cubic):
+  reproduced.
+- The interior share of the cubic case rises with `M` for both spike pairs:
+  reproduced.
+
+The discounted payoff of the traced strategy (`value_simulated`) is 0.4 to 1.1 %
+below the Chebyshev value of the same case.
+
 ## Long-run volume-rate analysis: interior maximizers of the ratio a/tau(a) for waiting time functions
 
 `R(a) = a / tau(a)` in MWh per year on `[2, 6]`
@@ -91,6 +160,17 @@ within 6 MWh of `T R*` at every horizon, and its volume per year approaches `R*`
   (Table 3). The integral is evaluated by the trapezoidal rule on `[0, U]`;
   `G_nu` is computed with 256-node Gauss-Legendre quadrature, which the paper
   does not specify.
+- **Strategy tracing.** Section 5 traces the strategy back from the results of
+  Algorithm 1 without specifying the procedure. Here `(X, Y)` is simulated exactly
+  on the time grid (4000 paths, fixed seed), the maximising decision is recorded at
+  every path state, and the decisions are followed forward from `z = 0`. After an
+  exercise the next decision is at the first grid time not earlier than
+  `t + tau(a)`. Paths leaving the truncated domain are clipped to it.
+- **Time grid of the strategy runs.** The paper does not specify `N` for Figure 2
+  and Table 6; `N = 480` is used.
+- **Quadratic shares by amount.** The shares of 3, 4 and 5 MWh differ materially
+  from the paper with the step 0.5 of Table 3 and agree with it for a unit step
+  (see the experiment's section).
 
 ## Not reproduced
 
