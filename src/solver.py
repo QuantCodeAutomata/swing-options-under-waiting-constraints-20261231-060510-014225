@@ -12,7 +12,7 @@ from functools import lru_cache
 from typing import NamedTuple
 
 import numpy as np
-from numba import njit
+from numba import njit, prange
 
 from src import config, contract
 from src.chebyshev import (
@@ -135,6 +135,44 @@ def evaluate_block(
     return result
 
 
+@njit(parallel=True, cache=False)
+def raise_to_exercise(
+    best: np.ndarray,
+    immediate: np.ndarray,
+    future: np.ndarray,
+    positions: np.ndarray,
+    columns: np.ndarray,
+) -> None:
+    """``best = max(best, immediate + future)`` in place for every position.
+
+    Args:
+        best: current maximum ``(n_x, L, n_y)``.
+        immediate: payoff ``a (x + y - K)`` of the amount, ``(n_x, n_y)``.
+        future: discounted continuation ``(n_x, J, n_y)``.
+        positions: levels of ``best`` at which the amount is admissible.
+        columns: column of ``future`` per position, ``-1`` without continuation.
+    """
+    for i in prange(best.shape[0]):
+        for k in range(len(positions)):
+            position, column = positions[k], columns[k]
+            for j in range(best.shape[2]):
+                value = immediate[i, j]
+                if column >= 0:
+                    value += future[i, column, j]
+                if value > best[i, position, j]:
+                    best[i, position, j] = value
+
+
+@njit(cache=False)
+def blend_into(
+    target: np.ndarray, lower: np.ndarray, upper: np.ndarray, theta: float
+) -> None:
+    """``target = (1 - theta) lower + theta upper`` in double precision."""
+    for i in range(target.shape[0]):
+        for j in range(target.shape[1]):
+            target[i, j] = (1.0 - theta) * lower[i, j] + theta * upper[i, j]
+
+
 class _History:
     """Ring buffers of past value surfaces, one per level that is exercised into."""
 
@@ -158,11 +196,12 @@ class _History:
         block = np.empty((n_x, len(targets), n_y))
         for position, level in enumerate(targets):
             buffer = self.buffers[level]
-            surface = buffer[k % len(buffer)].astype(np.float64)
-            if theta > 0.0:
-                surface *= 1.0 - theta
-                surface += theta * buffer[(k + 1) % len(buffer)].astype(np.float64)
-            block[:, position, :] = surface
+            # theta = 0 needs V_k only; V_{k+1} may not have been computed
+            upper = k + 1 if theta > 0.0 else k
+            blend_into(
+                block[:, position, :], buffer[k % len(buffer)],
+                buffer[upper % len(buffer)], theta,
+            )
         return block
 
 
@@ -289,15 +328,17 @@ def solve_swing(
                 )
                 future = apply_operator(item["px"], item["py"], block)
                 future *= item["discount"]
-            immediate = item["amount"] * spread
             column = {position: i for i, position in enumerate(item["continued"])}
-            for position in item["positions"]:
-                if alive and position in column:
-                    exercise = immediate + future[:, column[position], :]
-                else:
-                    exercise = immediate
-                surface = best[:, position, :]
-                np.maximum(surface, exercise, out=surface)
+            raise_to_exercise(
+                best,
+                item["amount"] * spread,
+                future if alive else np.empty((n_x, 0, n_y)),
+                np.array(item["positions"], dtype=np.int64),
+                np.array(
+                    [column.get(p, -1) if alive else -1 for p in item["positions"]],
+                    dtype=np.int64,
+                ),
+            )
 
             if decisions is None:
                 continue
