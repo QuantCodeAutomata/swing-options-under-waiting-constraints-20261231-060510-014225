@@ -104,6 +104,23 @@ The quadratic shares of the paper therefore appear to correspond to a unit
 amount step, although its cubic chart shows half-integer amounts. The main run
 keeps the step 0.5.
 
+**Cubic panels by amount.** Bar values as read from the chart of Figure 2; only
+amounts whose value can be read are listed (`exp3_shares.csv`).
+
+| (beta, lambda) | amount | 3.5 | 4 | 4.5 | 5 | 5.5 |
+|---|---|---|---|---|---|---|
+| (120, 100) | ours | 12.5 | 23.2 | 29.9 | 10.8 | 4.2 |
+| (120, 100) | paper | 9 | 34 | 25 | 9 | 3 |
+| (120, 100) | verdict | P | P | P | P | P |
+| (480, 400) | ours | | 21.5 | 23.8 | | 12.8 |
+| (480, 400) | paper | | 27 | 20 | | 10 |
+| (480, 400) | verdict | | P | P | | P |
+
+The interior totals of these panels agree with the paper, but their allocation
+across the interior amounts is only partially reproduced: the paper has more
+weight on 4 MWh and less on the neighbouring amounts. The cause was not
+identified.
+
 **Table 6** (cubic waiting time, interior share).
 
 | M | (120, 100) | paper | verdict | (480, 400) | paper | verdict |

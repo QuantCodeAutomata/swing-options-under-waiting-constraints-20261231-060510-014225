@@ -30,6 +30,7 @@ Run from the repository root.
 ```bash
 pip install -r requirements.txt
 python -m pytest
+python -m pytest -m "not market_data"   # the same set: no test needs market data
 python -m exp.exp1            # Table 4, N = 480 ... 7680
 python -m exp.exp2            # Table 5 and Figure 1 (after exp1)
 python -m exp.exp3            # Figure 2 and Table 6
