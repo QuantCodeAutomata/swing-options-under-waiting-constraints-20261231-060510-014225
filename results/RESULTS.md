@@ -88,6 +88,25 @@ reproduced, NR not reproduced.
 The text of Section 5 quotes about 70 % and 30 % for `a = 6` and `a = 2` in the
 linear base case; against 30 % the share of `a = 2` is partially reproduced.
 
+**Linear base case, sensitivity of the gap.** The interior share is not
+reproduced. It was recomputed on a finer time grid
+(`exp3_check_summary.csv`) and with a unit amount step
+(`exp3_step_check_summary.csv`).
+
+| run | N | step | interior | paper | verdict | a = 2 | paper | verdict |
+|---|---|---|---|---|---|---|---|---|
+| main | 480 | 0.5 | 2.3 | 1 | NR | 22.4 | 28 | P |
+| finer time grid | 960 | 0.5 | 2.4 | 1 | NR | 20.6 | 28 | P |
+| unit amount step | 480 | 1 | 1.8 | 1 | NR | 22.8 | 28 | P |
+
+Neither the time grid nor the amount step closes the gap, and the gap of the
+interior share is several Monte Carlo standard errors (0.13 points at most). Its
+cause was not identified. For the linear function the ratio `a / tau(a)` is
+constant, and the paper does not specify how the strategy is traced. The
+finer-grid run is saved for the linear case only: the other two base cases
+exceeded the replication's time limit. `python -m exp.exp3 --check` runs all
+three in about 70 minutes.
+
 **Quadratic base case by amount.** The paper's text gives the shares of 3, 4 and
 5 MWh.
 
@@ -185,6 +204,11 @@ within 6 MWh of `T R*` at every horizon, and its volume per year approaches `R*`
   `t + tau(a)`. Paths leaving the truncated domain are clipped to it.
 - **Time grid of the strategy runs.** The paper does not specify `N` for Figure 2
   and Table 6; `N = 480` is used.
+- **Linear base case.** The interior share is 2.3 % against 1 % in the paper, and
+  the share of `a = 2` is 22.4 % against about 28 %; the cause was not identified.
+- **Cubic shares by amount.** The allocation across interior amounts differs from
+  the chart of Figure 2 (for example 23.2 % against 34 % at 4 MWh in the base
+  case), while the interior totals agree; the cause was not identified.
 - **Quadratic shares by amount.** The shares of 3, 4 and 5 MWh differ materially
   from the paper with the step 0.5 of Table 3 and agree with it for a unit step
   (see the experiment's section).

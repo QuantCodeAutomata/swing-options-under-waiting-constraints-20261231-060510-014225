@@ -63,8 +63,10 @@ def test_step_check_uses_unit_amounts(
     )
     exp3.main()
     shares = pd.read_csv(tmp_path / "exp3_step_check_shares.csv")
-    assert list(shares["amount"]) == [2.0, 3.0, 4.0, 5.0, 6.0]
-    assert shares["share"].sum() == pytest.approx(100.0, abs=0.01)
+    assert set(shares["i"]) == {1, 2}
+    for _, case in shares.groupby("i"):
+        assert list(case["amount"]) == [2.0, 3.0, 4.0, 5.0, 6.0]
+        assert case["share"].sum() == pytest.approx(100.0, abs=0.01)
 
 
 def test_figure2_and_table6_cases() -> None:

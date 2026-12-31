@@ -1,0 +1,2 @@
+waiting,i,beta,lambda,M,N,paths,interior_share,interior_se,paper_text,paper_table6,share_lower,paper_share_lower,share_upper,paper_share_upper,exercises_per_path,volume_per_path,value_chebyshev,value_simulated,value_simulated_se
+linear,1,120.0000,100.0000,48.0000,960,4000,2.3915,0.1275,1.0000,,20.5685,28.0000,77.0399,71.0000,3.3243,17.0804,440.0291,443.9484,4.9417
