@@ -1,0 +1,6 @@
+waiting,a_star,a_star_paper,rate_star,rate_min,interior,stationarity_gap
+linear (i=1),,,365.000000,365.000000,0,
+quadratic (i=2),3.464102,3.460000,498.599272,365.000000,1,-0.000000
+cubic (i=3),3.821640,3.820000,586.632887,365.000000,1,0.000000
+polynomial (case 1),2.000000,,345.789474,312.857143,0,
+exponential (case 2),6.000000,,384.124429,192.473833,0,
